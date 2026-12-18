@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Initialize Capacitor & Install Contacts Plugin
         run: |
@@ -45,9 +45,10 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          rm -rf ~/.gradle/caches/jars-*
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --warning-mode all
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
