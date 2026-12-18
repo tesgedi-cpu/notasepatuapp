@@ -1,45 +1,56 @@
 name: Build APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
-  apk:
+  build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: '20'
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 21
+          distribution: 'temurin'
+          java-version: '17'
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Siapkan folder web
+      - name: Initialize Capacitor & Install Contacts Plugin
         run: |
-          rm -rf www && mkdir www
-          cp index.html manifest.json icon-192.png icon-512.png www/
-
-      - name: Buat proyek Android
-        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/contacts
+          npx cap init "Nota Sepatu" "com.tesgedi.notasepatu" --web-dir www
+          mkdir -p www
+          cp -r index.html manifest.json sw.js icon-*.png www/ 2>/dev/null || true
           npx cap add android
-          npx cap sync android
 
-      - name: Build APK (debug)
+      - name: Add READ_CONTACTS permission to AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "android.permission.READ_CONTACTS" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.READ_CONTACTS" />\n    <application|' "$MANIFEST"
+          fi
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: nota-sepatu-apk
+          name: notasepatu-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
