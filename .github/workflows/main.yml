@@ -27,7 +27,7 @@ jobs:
       - name: Initialize Capacitor & Install Contacts Plugin
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/contacts
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/contacts@6 --legacy-peer-deps
           npx cap init "Nota Sepatu" "com.tesgedi.notasepatu" --web-dir www
           mkdir -p www
           cp -r index.html manifest.json sw.js icon-*.png www/ 2>/dev/null || true
